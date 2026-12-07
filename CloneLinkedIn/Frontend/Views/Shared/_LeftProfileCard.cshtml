@@ -1,0 +1,37 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using CloneLinkedIn.Models
+@inject UserManager<ApplicationUser> UserManager
+@{
+    var currentUser = await UserManager.GetUserAsync(User);
+    var avatarUrl = currentUser?.AvatarUrl ?? "https://ui-avatars.com/api/?name=User&background=0A66C2&color=fff";
+    var fullName = currentUser != null ? $"{currentUser.FirstName} {currentUser.LastName}" : "LinkedIn Member";
+    var headline = currentUser?.Headline ?? "--";
+    var location = currentUser?.Location ?? "Odesa, Odesa Oblast, Ukraine";
+}
+
+<div class="bg-white rounded-lg border border-[#E0DFDC] overflow-hidden">
+    <div class="h-14 bg-gradient-to-r from-[#A0B4B7] via-[#BFD3D6] to-[#D9E5E7] relative">
+        @if (!string.IsNullOrEmpty(currentUser?.BannerUrl))
+        {
+            <img src="@currentUser.BannerUrl" alt="Banner" class="w-full h-full object-cover" />
+        }
+    </div>
+
+    <div class="px-4 pb-4">
+        <a asp-controller="Profile" asp-action="Index" class="block -mt-8 mb-2 w-fit">
+            <img src="@avatarUrl" alt="@fullName" class="w-16 h-16 rounded-full border-2 border-white object-cover bg-white" />
+        </a>
+
+        <a asp-controller="Profile" asp-action="Index" class="text-base font-semibold text-gray-900 hover:underline block leading-snug">
+            @fullName
+        </a>
+        <p class="text-xs text-gray-600 mt-0.5 line-clamp-2">@headline</p>
+        <p class="text-xs text-gray-500 mt-1">@location</p>
+
+        <a asp-controller="Profile" asp-action="Index"
+           class="mt-3 w-full inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-dashed border-gray-400 bg-[#F8FAFC] hover:bg-gray-100 text-xs font-medium text-gray-700 transition">
+            <span class="text-sm leading-none">+</span>
+            <span>Experience</span>
+        </a>
+    </div>
+</div>

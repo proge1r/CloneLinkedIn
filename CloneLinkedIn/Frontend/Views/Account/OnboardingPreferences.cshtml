@@ -1,0 +1,150 @@
+﻿@model CloneLinkedIn.ViewModels.OnboardingPreferencesViewModel
+@{
+    ViewData["Title"] = "Job & Topic Preferences";
+}
+
+<div class="min-h-screen flex flex-col bg-white"
+     x-data="{
+    roles: ['Backend Developer', 'Senior Frontend Developer' , 'Web Developer' ],
+    newRole: '' ,
+    locations: ['Ukraine'],
+    newLocation: '' ,
+    selectedCompanies: [],
+    addRole() {
+    const val=this.newRole.trim();
+    if (val && this.roles.length < 5 && !this.roles.includes(val)) {
+    this.roles.push(val);
+    }
+    this.newRole = '';
+    },
+    removeRole(idx) {
+    this.roles.splice(idx, 1);
+    },
+    addLocation() {
+    const val = this.newLocation.trim();
+    if (val && this.locations.length < 5 && !this.locations.includes(val)) {
+    this.locations.push(val);
+    }
+    this.newLocation = '';
+    },
+    removeLocation(idx) {
+    this.locations.splice(idx, 1);
+    },
+    toggleCompany(id) {
+    const idx = this.selectedCompanies.indexOf(id);
+    if (idx === -1) this.selectedCompanies.push(id);
+    else this.selectedCompanies.splice(idx, 1);
+    }
+    }">
+
+    <div class="w-full max-w-[600px] mx-auto px-4 pt-6">
+        <div class="w-full h-1 bg-gray-200 rounded-full overflow-hidden">
+            <div class="h-full bg-[#0A66C2] w-3/4 transition-all"></div>
+        </div>
+        <div class="flex items-center justify-between mt-4">
+            <a asp-controller="Home" asp-action="Index" class="inline-flex items-center gap-0.5 text-[#0A66C2] font-bold text-[24px] tracking-tight">
+                <span>Linked</span>
+                <span class="bg-[#0A66C2] text-white px-1 rounded-[3px] text-[20px] leading-tight">in</span>
+            </a>
+            <a asp-action="OnboardingAvatar" class="text-sm font-semibold text-gray-600 hover:text-gray-900">Skip</a>
+        </div>
+    </div>
+
+    <main class="flex-1 flex flex-col items-center px-4 pt-6 pb-12">
+        <div class="w-full max-w-[540px]">
+            <h1 class="text-[26px] font-semibold text-gray-900 leading-tight mb-1">
+                What kind of job are you looking for?
+            </h1>
+            <p class="text-sm text-gray-600 mb-6">
+                You can select up to 5 job titles and locations.
+            </p>
+
+            <form asp-action="OnboardingPreferences" method="post" class="space-y-5">
+                <input type="hidden" name="DesiredRoles" x-bind:value="roles.join(', ')" />
+                <input type="hidden" name="DesiredLocations" x-bind:value="locations.join(', ')" />
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-800 mb-1">Job titles</label>
+                    <input type="text" x-model="newRole" x-on:keydown.enter.prevent="addRole()"
+                           placeholder="Ex: Retail Sales Manager (press Enter to add)"
+                           class="w-full px-3 py-2.5 border border-gray-700 rounded-[4px] text-sm focus:outline-none focus:ring-1 focus:ring-[#0A66C2]" />
+                    <div class="flex flex-wrap gap-2 mt-2.5">
+                        <template x-for="(role, idx) in roles" :key="idx">
+                            <button type="button" x-on:click="removeRole(idx)"
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#057642] text-white text-xs font-semibold hover:bg-[#046035] transition">
+                                <span x-text="role"></span>
+                                <span>×</span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-800 mb-1">Job locations</label>
+                    <input type="text" x-model="newLocation" x-on:keydown.enter.prevent="addLocation()"
+                           placeholder="Ex: Kyiv, Ukraine (press Enter to add)"
+                           class="w-full px-3 py-2.5 border border-gray-700 rounded-[4px] text-sm focus:outline-none focus:ring-1 focus:ring-[#0A66C2]" />
+                    <div class="flex flex-wrap gap-2 mt-2.5">
+                        <template x-for="(loc, idx) in locations" :key="idx">
+                            <button type="button" x-on:click="removeLocation(idx)"
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#057642] text-white text-xs font-semibold hover:bg-[#046035] transition">
+                                <span x-text="loc"></span>
+                                <span>×</span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5 pt-1">
+                    <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                        <input asp-for="IsOpenToRemote" type="checkbox" class="w-4 h-4 rounded accent-[#057642]" />
+                        <span class="text-sm text-gray-800">I’m open to remote work</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                        <input asp-for="IsOpenToWork" type="checkbox" class="w-4 h-4 rounded accent-[#057642]" />
+                        <span class="text-sm text-gray-800">Share with recruiters that you’re open to new career opportunities</span>
+                    </label>
+                </div>
+
+                @if (Model.AvailableCompanies.Any())
+                {
+                    <div class="pt-4 border-t border-gray-200">
+                        <h2 class="text-base font-semibold text-gray-900 mb-3">Follow companies to customize your feed</h2>
+                        <div class="space-y-3">
+                            @foreach (var company in Model.AvailableCompanies)
+                            {
+                                <div class="flex items-center justify-between gap-3">
+                                    <div class="flex items-center gap-3">
+                                        <img src="@company.LogoUrl" alt="@company.Name" class="w-11 h-11 rounded object-cover" />
+                                        <div>
+                                            <div class="text-sm font-semibold text-gray-900">@company.Name</div>
+                                            <div class="text-xs text-gray-500">Company • @company.Industry</div>
+                                            <div class="text-xs text-gray-400">@company.FollowersCount.ToString("N0") followers</div>
+                                        </div>
+                                    </div>
+                                    <input type="checkbox" name="SelectedCompanyIds" value="@company.Id"
+                                           x-bind:checked="selectedCompanies.includes(@company.Id)" class="hidden" />
+                                    <button type="button" x-on:click="toggleCompany(@company.Id)"
+                                            x-bind:class="selectedCompanies.includes(@company.Id) ? 'bg-[#0A66C2] text-white border-[#0A66C2]' : 'text-[#0A66C2] border-[#0A66C2] hover:bg-blue-50'"
+                                            class="px-4 py-1.5 rounded-full border text-sm font-semibold transition">
+                                        <span x-text="selectedCompanies.includes(@company.Id) ? 'Following' : 'Follow'"></span>
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <div class="flex items-center justify-between pt-4">
+                    <a asp-action="OnboardingExperience" class="w-10 h-10 rounded-full border border-[#0A66C2] text-[#0A66C2] flex items-center justify-center hover:bg-blue-50 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                    </a>
+                    <button type="submit"
+                            class="px-8 py-2.5 rounded-full bg-[#0A66C2] hover:bg-[#004182] text-white font-semibold text-base transition">
+                        Continue
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>

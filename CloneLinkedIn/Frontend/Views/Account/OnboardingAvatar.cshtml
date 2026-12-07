@@ -1,0 +1,107 @@
+﻿@model CloneLinkedIn.ViewModels.OnboardingAvatarViewModel
+@{
+    ViewData["Title"] = "Add Photo";
+}
+
+<div class="min-h-screen flex flex-col bg-white"
+     x-data="{
+    openModal: false,
+    previewUrl: '@Model.CurrentAvatarUrl' ,
+    handleFile(event) {
+    const file=event.target.files[0];
+    if (!file) return;
+    const reader=new FileReader();
+    reader.onload=(e) =>
+    {
+    this.previewUrl = e.target.result;
+    this.openModal = false;
+    };
+    reader.readAsDataURL(file);
+    }
+    }">
+
+    <div class="w-full max-w-[600px] mx-auto px-4 pt-6">
+        <div class="w-full h-1 bg-gray-200 rounded-full overflow-hidden">
+            <div class="h-full bg-[#0A66C2] w-[92%] transition-all"></div>
+        </div>
+        <div class="flex items-center justify-between mt-4">
+            <a asp-controller="Home" asp-action="Index" class="inline-flex items-center gap-0.5 text-[#0A66C2] font-bold text-[24px] tracking-tight">
+                <span>Linked</span>
+                <span class="bg-[#0A66C2] text-white px-1 rounded-[3px] text-[20px] leading-tight">in</span>
+            </a>
+            <a asp-controller="Feed" asp-action="Index" class="text-sm font-semibold text-gray-600 hover:text-gray-900">Skip</a>
+        </div>
+    </div>
+
+    <main class="flex-1 flex flex-col items-center px-4 pt-8 pb-12">
+        <div class="w-full max-w-[460px]">
+            <h1 class="text-[26px] font-semibold text-gray-900 leading-tight mb-6">
+                Adding a photo helps recruiters prioritize your profile
+            </h1>
+
+            <form asp-action="OnboardingAvatar" method="post" enctype="multipart/form-data">
+                <input type="file" asp-for="AvatarFile" id="avatarFileInput" accept="image/*" x-on:change="handleFile($event)" class="hidden" />
+
+                <div class="border border-gray-300 rounded-lg p-8 flex flex-col items-center text-center shadow-sm">
+                    <button type="button" x-on:click="openModal = true" class="relative group focus:outline-none">
+                        <img x-bind:src="previewUrl" alt="Avatar" class="w-28 h-28 rounded-full object-cover border border-gray-200" />
+                        <span class="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-[#0A66C2] text-white flex items-center justify-center border-2 border-white shadow group-hover:bg-[#004182] transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" /></svg>
+                        </span>
+                    </button>
+
+                    <div class="mt-4 text-lg font-semibold text-gray-900">@Model.FullName</div>
+                    <div class="mt-1 text-sm text-gray-600 max-w-[320px]">@Model.Headline</div>
+                </div>
+
+                <div class="flex items-center justify-between mt-8">
+                    <a asp-action="OnboardingPreferences" class="w-10 h-10 rounded-full border border-[#0A66C2] text-[#0A66C2] flex items-center justify-center hover:bg-blue-50 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+                    </a>
+                    <button type="submit"
+                            class="px-8 py-2.5 rounded-full bg-[#0A66C2] hover:bg-[#004182] text-white font-semibold text-base transition">
+                        Continue
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <div x-show="openModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+        <div class="bg-white rounded-xl max-w-[540px] w-full shadow-2xl overflow-hidden" x-on:click.outside="openModal = false">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+                <h2 class="text-lg font-semibold text-gray-900">Add photo</h2>
+                <button type="button" x-on:click="openModal = false" class="text-gray-500 hover:text-gray-800 text-2xl leading-none">×</button>
+            </div>
+
+            <div class="px-6 py-8 text-center space-y-5">
+                <h3 class="text-xl font-medium text-gray-900">
+                    No need for a business portrait, just a photo of you.
+                </h3>
+
+                <div class="flex items-center justify-center gap-3 py-2">
+                    <img src="https://ui-avatars.com/api/?name=Alex+Chen&background=0284C7&color=fff&size=80" alt="Sample 1" class="w-11 h-11 rounded-full object-cover" />
+                    <img src="https://ui-avatars.com/api/?name=Sarah+Miller&background=D97706&color=fff&size=96" alt="Sample 2" class="w-14 h-14 rounded-full object-cover" />
+                    <img src="https://ui-avatars.com/api/?name=Elena+Kim&background=057642&color=fff&size=128" alt="Sample 3" class="w-20 h-20 rounded-full object-cover ring-2 ring-[#0A66C2]" />
+                    <img src="https://ui-avatars.com/api/?name=Marcus+Lee&background=4F46E5&color=fff&size=96" alt="Sample 4" class="w-14 h-14 rounded-full object-cover" />
+                    <img src="https://ui-avatars.com/api/?name=David+Ross&background=475569&color=fff&size=80" alt="Sample 5" class="w-11 h-11 rounded-full object-cover" />
+                </div>
+
+                <p class="text-xs text-gray-500 max-w-[440px] mx-auto leading-relaxed">
+                    LinkedIn members are required to use their authentic identity. Please take or upload a photo of yourself. You can crop, adjust, and apply filters afterward.
+                </p>
+            </div>
+
+            <div class="px-6 py-4 border-t border-gray-200 flex items-center justify-end gap-3">
+                <button type="button" x-on:click="document.getElementById('avatarFileInput').click()"
+                        class="px-5 py-2 rounded-full border border-[#0A66C2] text-[#0A66C2] font-semibold text-sm hover:bg-blue-50 transition">
+                    Use camera
+                </button>
+                <button type="button" x-on:click="document.getElementById('avatarFileInput').click()"
+                        class="px-5 py-2 rounded-full bg-[#0A66C2] hover:bg-[#004182] text-white font-semibold text-sm transition">
+                    Upload photo
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,42 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - LinkedIn</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            linkedin: {
+                                blue: '#0A66C2',
+                                blueHover: '#004182',
+                                green: '#057642',
+                                bg: '#F4F2EE',
+                                authBg: '#F3F2EF',
+                                border: '#E0DFDC'
+                            }
+                        }
+                    }
+                }
+            }
+    </script>
+    <style>
+            [x-cloak] {
+                display: none !important;
+            }
+
+            body {
+                font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            }
+    </style>
+</head>
+<body class="bg-white text-gray-900 antialiased min-h-screen flex flex-col">
+    @RenderBody()
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,89 @@
+﻿@model CloneLinkedIn.ViewModels.OnboardingExperienceViewModel
+@{
+    ViewData["Title"] = "Experience";
+}
+
+<div class="min-h-screen flex flex-col bg-white" x-data="{ isStudent: @(Model.IsStudent ? "true" : "false") }">
+    <div class="w-full max-w-[540px] mx-auto px-4 pt-6">
+        <div class="w-full h-1 bg-gray-200 rounded-full overflow-hidden">
+            <div class="h-full bg-[#0A66C2] w-2/4 transition-all"></div>
+        </div>
+        <div class="mt-4">
+            <a asp-action="OnboardingRegion" class="inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-gray-100 text-gray-700 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+            </a>
+        </div>
+    </div>
+
+    <main class="flex-1 flex flex-col items-center px-4 pt-4 pb-12">
+        <div class="w-full max-w-[440px]">
+            <h1 class="text-[28px] font-semibold text-gray-900 leading-tight mb-2">
+                Add your most recent work experience
+            </h1>
+            <p class="text-sm text-gray-600 mb-6">
+                You can change this anytime later.
+            </p>
+
+            <form asp-action="OnboardingExperience" method="post" class="space-y-5">
+                <div class="flex items-center justify-between py-2">
+                    <span class="text-sm font-medium text-gray-800">I’m a student</span>
+                    <input type="hidden" name="IsStudent" x-bind:value="isStudent" />
+                    <button type="button" x-on:click="isStudent = !isStudent"
+                            x-bind:class="isStudent ? 'bg-[#057642]' : 'bg-gray-500'"
+                            class="relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus:outline-none">
+                        <span x-bind:class="isStudent ? 'translate-x-6' : 'translate-x-1'"
+                              class="inline-block h-5 w-5 transform rounded-full bg-white transition-transform shadow"></span>
+                    </button>
+                </div>
+
+                <div x-show="!isStudent" class="space-y-4">
+                    <div>
+                        <label asp-for="JobTitle" class="block text-sm font-medium text-gray-700 mb-1">Most recent job title*</label>
+                        <input asp-for="JobTitle" type="text" placeholder="Ex: Fullstack Web Developer"
+                               class="w-full px-3 py-2.5 border border-gray-700 rounded-[4px] text-sm focus:outline-none focus:ring-1 focus:ring-[#0A66C2]" />
+                        <span asp-validation-for="JobTitle" class="block text-xs text-[#CC1016] mt-1"></span>
+                    </div>
+                </div>
+
+                <div x-show="isStudent" x-cloak class="space-y-4">
+                    <div>
+                        <label asp-for="SchoolOrUniversity" class="block text-sm font-medium text-gray-700 mb-1">School or college/university*</label>
+                        <input asp-for="SchoolOrUniversity" type="text" placeholder="Ex: IT Step Academy"
+                               class="w-full px-3 py-2.5 border border-gray-700 rounded-[4px] text-sm focus:outline-none focus:ring-1 focus:ring-[#0A66C2]" />
+                        <span asp-validation-for="SchoolOrUniversity" class="block text-xs text-[#CC1016] mt-1"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Specialty" class="block text-sm font-medium text-gray-700 mb-1">Field of study*</label>
+                        <input asp-for="Specialty" type="text" placeholder="Ex: Fullstack Web Developer"
+                               class="w-full px-3 py-2.5 border border-gray-700 rounded-[4px] text-sm focus:outline-none focus:ring-1 focus:ring-[#0A66C2]" />
+                        <span asp-validation-for="Specialty" class="block text-xs text-[#CC1016] mt-1"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="StartYear" class="block text-sm font-medium text-gray-700 mb-1">Start year*</label>
+                        <select asp-for="StartYear" class="w-full px-3 py-2.5 border border-gray-700 rounded-[4px] text-sm bg-white focus:outline-none focus:ring-1 focus:ring-[#0A66C2]">
+                            @for (int year = 2026; year >= 2016; year--)
+                            {
+                                <option value="@year">@year</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <input asp-for="IsOver16" type="checkbox" class="w-4 h-4 rounded accent-[#057642]" />
+                            <span class="text-sm text-gray-700">I’m over 16</span>
+                        </label>
+                        <span asp-validation-for="IsOver16" class="block text-xs text-[#CC1016] mt-1"></span>
+                    </div>
+                </div>
+
+                <button type="submit"
+                        class="w-full py-3 mt-4 rounded-full bg-[#0A66C2] hover:bg-[#004182] text-white font-semibold text-base transition">
+                    Continue
+                </button>
+            </form>
+        </div>
+    </main>
+</div>

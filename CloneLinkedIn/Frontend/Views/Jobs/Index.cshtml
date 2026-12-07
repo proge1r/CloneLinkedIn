@@ -1,0 +1,412 @@
+﻿@using System.Text.Json
+@model CloneLinkedIn.ViewModels.JobsIndexViewModel
+@{
+    ViewData["Title"] = "Jobs";
+    var jobsJson = JsonSerializer.Serialize(Model.Jobs, new JsonSerializerOptions
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    });
+}
+
+<script type="application/json" id="jobs-data">@Html.Raw(jobsJson)</script>
+
+<div class="min-h-screen flex flex-col bg-[#F3F2EF]"
+     x-data="{
+    jobs: JSON.parse(document.getElementById('jobs-data').textContent),
+    selectedJobId: @Model.SelectedJobId,
+    savedCount: @Model.SavedJobsCount,
+    applyModalOpen: false,
+    postJobModalOpen: false,
+    applyPhone: '+380 67 000 00 00' ,
+    toastMessage: '' ,
+    get activeJob() {
+    return this.jobs.find(j=>
+    j.id === this.selectedJobId) || this.jobs[0] || null;
+    },
+    selectJob(id) {
+    this.selectedJobId = id;
+    },
+    showToast(msg) {
+    this.toastMessage = msg;
+    setTimeout(() => { this.toastMessage = ''; }, 2800);
+    },
+    async toggleSave(job) {
+    if (!job) return;
+    const form = this.$refs.saveForm;
+    form.querySelector('input[name=jobId]').value = job.id;
+    const formData = new FormData(form);
+    const res = await fetch(form.action, {
+    method: 'POST',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    body: formData
+    });
+    if (res.ok) {
+    const data = await res.json();
+    job.isSaved = data.saved;
+    this.savedCount = data.savedCount;
+    this.showToast(data.saved ? 'Job saved to My jobs' : 'Removed from saved jobs');
+    }
+    },
+    async submitApplication() {
+    const job = this.activeJob;
+    if (!job) return;
+    const form = this.$refs.applyForm;
+    form.querySelector('input[name=jobId]').value = job.id;
+    const formData = new FormData(form);
+    const res = await fetch(form.action, {
+    method: 'POST',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    body: formData
+    });
+    if (res.ok) {
+    job.isApplied = true;
+    job.applicantsCount += 1;
+    this.applyModalOpen = false;
+    this.showToast('Application submitted to ' + job.companyName);
+    }
+    }
+    }">
+
+    <partial name="_AppNavbar" />
+
+    <form x-ref="saveForm" asp-action="ToggleSave" method="post" class="hidden">
+        <input type="hidden" name="jobId" value="0" />
+    </form>
+
+    <form x-ref="applyForm" asp-action="Apply" method="post" class="hidden">
+        <input type="hidden" name="jobId" value="0" />
+    </form>
+
+    <div x-show="toastMessage !== ''" x-cloak
+         class="fixed bottom-5 left-5 z-50 bg-gray-900 text-white text-xs font-medium px-4 py-3 rounded-lg shadow-lg flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#057642]"></span>
+        <span x-text="toastMessage"></span>
+    </div>
+
+    <main class="flex-1 max-w-[1128px] w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <aside class="lg:col-span-3 space-y-2">
+            <div class="bg-white rounded-lg border border-[#E0DFDC] py-2">
+                <a asp-action="Index" asp-route-tab="all"
+                   class="flex items-center justify-between px-4 py-3 text-sm font-semibold transition @(Model.ActiveTab == "all" ? "text-[#0A66C2] bg-blue-50/60 border-l-4 border-[#0A66C2]" : "text-gray-700 hover:bg-gray-100")">
+                    <span class="flex items-center gap-3">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17 6V5a3 3 0 00-3-3h-4a3 3 0 00-3 3v1H2v4a3 3 0 003 3h14a3 3 0 003-3V6zM9 5a1 1 0 011-1h4a1 1 0 011 1v1H9zm10 9a4 4 0 003-1.38V17a3 3 0 01-3 3H5a3 3 0 01-3-3v-4.38A4 4 0 005 14z" /></svg>
+                        <span>Recommended jobs</span>
+                    </span>
+                </a>
+
+                <a asp-action="Index" asp-route-tab="saved"
+                   class="flex items-center justify-between px-4 py-3 text-sm font-semibold transition @(Model.ActiveTab == "saved" ? "text-[#0A66C2] bg-blue-50/60 border-l-4 border-[#0A66C2]" : "text-gray-700 hover:bg-gray-100")">
+                    <span class="flex items-center gap-3">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" /></svg>
+                        <span>My jobs</span>
+                    </span>
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-700" x-text="savedCount"></span>
+                </a>
+
+                <a asp-controller="Profile" asp-action="Index"
+                   class="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-100 transition">
+                    <svg class="w-5 h-5 text-gray-600" fill="currentColor" viewBox="0 0 24 24"><path d="M3 17h18v2H3zm0-5h18v2H3zm0-5h18v2H3z" /></svg>
+                    <span>Preferences</span>
+                </a>
+
+                <a asp-controller="Profile" asp-action="Index"
+                   class="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-100 transition">
+                    <svg class="w-5 h-5 text-gray-600" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" /></svg>
+                    <span>Skill Assessments</span>
+                </a>
+
+                <a asp-controller="Profile" asp-action="Index"
+                   class="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-100 transition">
+                    <svg class="w-5 h-5 text-gray-600" fill="currentColor" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm4 18H6V4h7v5h5v11z" /></svg>
+                    <span>Interview prep</span>
+                </a>
+            </div>
+
+            <button type="button" x-on:click="postJobModalOpen = true"
+                    class="w-full py-2.5 px-4 rounded-full border border-[#0A66C2] bg-white hover:bg-blue-50 text-[#0A66C2] font-semibold text-sm flex items-center justify-center gap-2 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                <span>Post a free job</span>
+            </button>
+
+            <partial name="_CompactFooter" />
+        </aside>
+
+        <section class="lg:col-span-9 space-y-3">
+            <div class="bg-white rounded-lg border border-[#E0DFDC] p-3.5 space-y-3">
+                <form asp-action="Index" method="get" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                    <input type="hidden" name="tab" value="@Model.ActiveTab" />
+                    <input type="hidden" name="workType" value="@Model.WorkTypeFilter" />
+
+                    <div class="sm:col-span-5 relative">
+                        <input type="text" name="q" value="@Model.Query" placeholder="Title, skill, or company"
+                               class="w-full px-3 py-2 bg-[#EDF3F8] rounded text-xs text-gray-900 focus:outline-none focus:ring-1 focus:ring-[#0A66C2] focus:bg-white" />
+                    </div>
+
+                    <div class="sm:col-span-5 relative">
+                        <input type="text" name="location" value="@Model.LocationFilter" placeholder="City, state, or zip code"
+                               class="w-full px-3 py-2 bg-[#EDF3F8] rounded text-xs text-gray-900 focus:outline-none focus:ring-1 focus:ring-[#0A66C2] focus:bg-white" />
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <button type="submit"
+                                class="w-full h-full py-2 px-4 rounded-full bg-[#0A66C2] hover:bg-[#004182] text-white text-xs font-semibold transition">
+                            Search
+                        </button>
+                    </div>
+                </form>
+
+                <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-gray-100">
+                    @foreach (var wt in new[] { "All", "Remote", "Hybrid", "On-site" })
+                    {
+                        var isActive = string.Equals(Model.WorkTypeFilter, wt, StringComparison.OrdinalIgnoreCase);
+                        <a asp-action="Index"
+                           asp-route-tab="@Model.ActiveTab"
+                           asp-route-q="@Model.Query"
+                           asp-route-location="@Model.LocationFilter"
+                           asp-route-workType="@wt"
+                           class="px-3.5 py-1 rounded-full border text-xs font-semibold transition @(isActive ? "bg-[#057642] text-white border-[#057642]" : "bg-white text-gray-700 border-gray-400 hover:bg-gray-100")">
+                            @wt
+                        </a>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Query) || !string.IsNullOrWhiteSpace(Model.LocationFilter) || Model.WorkTypeFilter != "All")
+                    {
+                        <a asp-action="Index" asp-route-tab="@Model.ActiveTab"
+                           class="ml-auto text-xs font-semibold text-gray-600 hover:text-gray-900 hover:underline">
+                            Reset filters
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <template x-if="jobs.length === 0">
+                <div class="bg-white rounded-lg border border-[#E0DFDC] p-10 text-center">
+                    <h3 class="text-base font-semibold text-gray-900">No matching jobs found</h3>
+                    <p class="text-xs text-gray-500 mt-1">Try adjusting your search keywords, location, or work type filter.</p>
+                    <a asp-action="Index" asp-route-tab="all"
+                       class="mt-4 inline-block px-5 py-2 rounded-full bg-[#0A66C2] text-white text-xs font-semibold hover:bg-[#004182] transition">
+                        View all jobs
+                    </a>
+                </div>
+            </template>
+
+            <div x-show="jobs.length > 0" class="bg-white rounded-lg border border-[#E0DFDC] overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[580px]">
+                <div class="md:col-span-5 border-r border-gray-200 flex flex-col">
+                    <div class="px-4 py-3 bg-[#0A66C2] text-white">
+                        <div class="text-sm font-semibold">
+                            @(Model.ActiveTab == "saved" ? "Saved jobs" : "Top job picks for you")
+                        </div>
+                        <div class="text-[11px] text-blue-100">
+                            <span x-text="jobs.length"></span> results based on your profile and search history
+                        </div>
+                    </div>
+
+                    <div class="divide-y divide-gray-200 overflow-y-auto max-h-[620px]">
+                        <template x-for="job in jobs" :key="job.id">
+                            <div x-on:click="selectJob(job.id)"
+                                 x-bind:class="activeJob && activeJob.id === job.id ? 'bg-[#EDF3F8] border-l-4 border-l-[#057642]' : 'bg-white hover:bg-gray-50'"
+                                 class="p-3.5 cursor-pointer transition flex items-start justify-between gap-2.5">
+                                <div class="flex items-start gap-3 min-w-0">
+                                    <img x-bind:src="job.companyLogoUrl" x-bind:alt="job.companyName"
+                                         class="w-12 h-12 rounded object-cover shrink-0 border border-gray-200 bg-white" />
+                                    <div class="min-w-0">
+                                        <div class="text-sm font-semibold text-[#0A66C2] hover:underline truncate" x-text="job.title"></div>
+                                        <div class="text-xs text-gray-900 truncate" x-text="job.companyName"></div>
+                                        <div class="text-xs text-gray-500 truncate">
+                                            <span x-text="job.location"></span> (<span x-text="job.workType"></span>)
+                                        </div>
+                                        <div class="mt-1.5 flex items-center gap-2 text-[11px]">
+                                            <span class="text-[#057642] font-semibold">Actively recruiting</span>
+                                            <span class="text-gray-400">•</span>
+                                            <span class="text-gray-500" x-text="job.timeAgo"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="button" x-on:click.stop="toggleSave(job)"
+                                        class="p-1.5 rounded-full text-gray-500 hover:bg-gray-200 transition shrink-0"
+                                        title="Save job">
+                                    <svg class="w-4 h-4" x-bind:class="job.isSaved ? 'text-[#0A66C2] fill-current' : 'text-gray-500'"
+                                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <div class="md:col-span-7 p-6 overflow-y-auto max-h-[680px]" x-show="activeJob">
+                    <template x-if="activeJob">
+                        <div class="space-y-5">
+                            <div class="flex items-center gap-3">
+                                <img x-bind:src="activeJob.companyLogoUrl" x-bind:alt="activeJob.companyName"
+                                     class="w-12 h-12 rounded object-cover border border-gray-200" />
+                                <div>
+                                    <div class="text-sm font-semibold text-gray-900" x-text="activeJob.companyName"></div>
+                                    <div class="text-xs text-gray-500">Technology & Software Development</div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h1 class="text-2xl font-semibold text-gray-900 leading-snug" x-text="activeJob.title"></h1>
+                                <div class="text-xs text-gray-600 mt-1 flex flex-wrap items-center gap-1.5">
+                                    <span x-text="activeJob.location"></span>
+                                    <span>•</span>
+                                    <span x-text="activeJob.timeAgo"></span>
+                                    <span>•</span>
+                                    <span class="text-[#057642] font-semibold"><span x-text="activeJob.applicantsCount"></span> applicants</span>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2 text-xs text-gray-700">
+                                <span class="px-2.5 py-1 rounded bg-[#EDF3F8] font-medium text-gray-800" x-text="activeJob.workType"></span>
+                                <span class="px-2.5 py-1 rounded bg-[#EDF3F8] font-medium text-gray-800">Full-time</span>
+                                <span class="px-2.5 py-1 rounded bg-[#EDF3F8] font-medium text-gray-800">Mid-Senior level</span>
+                            </div>
+
+                            <div class="flex items-center gap-3 pt-1">
+                                <button type="button"
+                                        x-on:click="if (!activeJob.isApplied) applyModalOpen = true"
+                                        x-bind:disabled="activeJob.isApplied"
+                                        x-bind:class="activeJob.isApplied ? 'bg-[#057642] text-white cursor-default' : 'bg-[#0A66C2] hover:bg-[#004182] text-white'"
+                                        class="px-6 py-2 rounded-full font-semibold text-sm inline-flex items-center gap-2 transition">
+                                    <span class="bg-white text-[#0A66C2] font-bold text-[10px] px-1 rounded-[2px]" x-show="!activeJob.isApplied">in</span>
+                                    <span x-text="activeJob.isApplied ? '\u2713 Applied' : 'Easy Apply'"></span>
+                                </button>
+
+                                <button type="button" x-on:click="toggleSave(activeJob)"
+                                        x-bind:class="activeJob.isSaved ? 'bg-blue-50 border-[#0A66C2] text-[#0A66C2]' : 'border-[#0A66C2] text-[#0A66C2] hover:bg-blue-50'"
+                                        class="px-5 py-2 rounded-full border font-semibold text-sm transition">
+                                    <span x-text="activeJob.isSaved ? 'Saved' : 'Save'"></span>
+                                </button>
+                            </div>
+
+                            <div class="border-t border-gray-200 pt-5 space-y-3">
+                                <h2 class="text-base font-semibold text-gray-900">About the job</h2>
+                                <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-line" x-text="activeJob.Description || activeJob.description"></p>
+
+                                <div class="pt-3 space-y-2 text-sm text-gray-700">
+                                    <div class="font-semibold text-gray-900">Key Responsibilities & Stack:</div>
+                                    <ul class="list-disc pl-5 space-y-1 text-xs text-gray-700 leading-relaxed">
+                                        <li>Design, develop, and maintain scalable web applications and cloud services.</li>
+                                        <li>Collaborate closely with cross-functional product, design, and QA teams.</li>
+                                        <li>Write clean, testable, well-documented code and participate in code reviews.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <partial name="_FloatingChatWidget" />
+
+    <div x-show="applyModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+        <div class="bg-white rounded-xl max-w-[500px] w-full shadow-2xl overflow-hidden" x-on:click.outside="applyModalOpen = false">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200">
+                <h2 class="text-base font-semibold text-gray-900">
+                    Apply to <span x-text="activeJob ? activeJob.companyName : ''"></span>
+                </h2>
+                <button type="button" x-on:click="applyModalOpen = false" class="text-gray-500 hover:text-gray-900 text-2xl leading-none">×</button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <div class="text-xs font-semibold text-gray-700">Contact info</div>
+                <div class="flex items-center gap-3 p-3 rounded-lg bg-[#F8FAFC] border border-gray-200">
+                    <img src="@Model.UserAvatarUrl" alt="@Model.UserFullName" class="w-12 h-12 rounded-full object-cover" />
+                    <div>
+                        <div class="text-sm font-semibold text-gray-900">@Model.UserFullName</div>
+                        <div class="text-xs text-gray-600">@Model.UserHeadline</div>
+                        <div class="text-xs text-gray-500 mt-0.5">@Model.UserEmail</div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1">Email address*</label>
+                    <input type="email" value="@Model.UserEmail" readonly
+                           class="w-full px-3 py-2 border border-gray-300 rounded text-sm bg-gray-50 text-gray-700" />
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1">Mobile phone number*</label>
+                    <input type="text" x-model="applyPhone"
+                           class="w-full px-3 py-2 border border-gray-600 rounded text-sm focus:outline-none focus:ring-1 focus:ring-[#0A66C2]" />
+                </div>
+
+                <p class="text-[11px] text-gray-500 leading-relaxed">
+                    Submitting this application will share your LinkedIn profile and contact details with the hiring team.
+                </p>
+            </div>
+
+            <div class="px-5 py-3.5 border-t border-gray-200 flex items-center justify-end gap-2">
+                <button type="button" x-on:click="applyModalOpen = false"
+                        class="px-4 py-2 rounded-full text-sm font-semibold text-gray-600 hover:bg-gray-100 transition">
+                    Cancel
+                </button>
+                <button type="button" x-on:click="submitApplication()"
+                        class="px-5 py-2 rounded-full bg-[#0A66C2] hover:bg-[#004182] text-white text-sm font-semibold transition">
+                    Submit application
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div x-show="postJobModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+        <div class="bg-white rounded-xl max-w-[520px] w-full shadow-2xl overflow-hidden" x-on:click.outside="postJobModalOpen = false">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200">
+                <h2 class="text-base font-semibold text-gray-900">Post a free job</h2>
+                <button type="button" x-on:click="postJobModalOpen = false" class="text-gray-500 hover:text-gray-900 text-2xl leading-none">×</button>
+            </div>
+
+            <form asp-action="CreateJob" method="post" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1">Job title*</label>
+                    <input type="text" name="title" required placeholder="Ex: Junior .NET Developer"
+                           class="w-full px-3 py-2 border border-gray-600 rounded text-sm focus:outline-none focus:ring-1 focus:ring-[#0A66C2]" />
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1">Company*</label>
+                    <input type="text" name="companyName" required placeholder="Ex: SoftServe"
+                           class="w-full px-3 py-2 border border-gray-600 rounded text-sm focus:outline-none focus:ring-1 focus:ring-[#0A66C2]" />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Workplace type</label>
+                        <select name="workType" class="w-full px-3 py-2 border border-gray-600 rounded text-sm bg-white focus:outline-none focus:ring-1 focus:ring-[#0A66C2]">
+                            <option value="Remote">Remote</option>
+                            <option value="Hybrid">Hybrid</option>
+                            <option value="On-site">On-site</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Job location</label>
+                        <input type="text" name="location" value="Odesa, Ukraine"
+                               class="w-full px-3 py-2 border border-gray-600 rounded text-sm focus:outline-none focus:ring-1 focus:ring-[#0A66C2]" />
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1">Description</label>
+                    <textarea name="description" rows="4" placeholder="Describe responsibilities, tech stack, and requirements..."
+                              class="w-full px-3 py-2 border border-gray-600 rounded text-sm focus:outline-none focus:ring-1 focus:ring-[#0A66C2]"></textarea>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" x-on:click="postJobModalOpen = false"
+                            class="px-4 py-2 rounded-full text-sm font-semibold text-gray-600 hover:bg-gray-100 transition">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                            class="px-5 py-2 rounded-full bg-[#0A66C2] hover:bg-[#004182] text-white text-sm font-semibold transition">
+                        Publish job
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

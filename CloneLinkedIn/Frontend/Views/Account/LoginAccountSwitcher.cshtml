@@ -1,0 +1,64 @@
+﻿@model CloneLinkedIn.ViewModels.AccountSwitcherViewModel
+@{
+    ViewData["Title"] = "Sign In";
+}
+
+<div class="min-h-screen flex flex-col bg-white">
+    <header class="w-full py-6">
+        <div class="max-w-[1128px] mx-auto px-4">
+            <a asp-controller="Home" asp-action="Index" class="inline-flex items-center gap-0.5 text-[#0A66C2] font-bold text-[28px] tracking-tight">
+                <span>Linked</span>
+                <span class="bg-[#0A66C2] text-white px-1.5 py-0.2 rounded-[4px] text-[24px] leading-tight">in</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="flex-1 flex flex-col items-center px-4 pt-4 pb-12">
+        <div class="w-full max-w-[400px] bg-white rounded-lg shadow-md border border-[#E0DFDC] p-6">
+            <h1 class="text-[28px] font-semibold text-gray-900 leading-tight mb-1">
+                Welcome back
+            </h1>
+            <p class="text-xs text-gray-600 mb-5">
+                Don’t miss your next opportunity. Sign in to stay updated on your professional world.
+            </p>
+
+            <div class="space-y-3">
+                @foreach (var acc in Model.SavedAccounts)
+                {
+                    <a asp-action="QuickLogin" asp-route-email="@acc.Email"
+                       class="flex items-center justify-between p-3 rounded-lg border border-gray-300 hover:bg-gray-50 transition">
+                        <div class="flex items-center gap-3">
+                            <div class="relative">
+                                <img src="@acc.AvatarUrl" alt="@acc.FullName" class="w-12 h-12 rounded-full object-cover" />
+                                @if (acc.UnreadCount > 0)
+                                {
+                                    <span class="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[#CC1016] text-white text-[11px] font-bold flex items-center justify-center">
+                                        @acc.UnreadCount
+                                    </span>
+                                }
+                            </div>
+                            <div>
+                                <div class="text-sm font-semibold text-gray-900">@acc.FullName</div>
+                                <div class="text-xs text-gray-500">@acc.MaskedEmail</div>
+                            </div>
+                        </div>
+                        <span class="text-gray-500 font-bold tracking-widest text-sm">•••</span>
+                    </a>
+                }
+            </div>
+
+            <div class="mt-5 text-center">
+                <a asp-action="Login" class="text-sm font-semibold text-[#0A66C2] hover:underline">
+                    Sign in using another account
+                </a>
+            </div>
+        </div>
+
+        <p class="text-sm text-gray-800 mt-6 text-center">
+            New to LinkedIn?
+            <a asp-action="Register" class="text-[#0A66C2] font-semibold hover:underline">Join now</a>
+        </p>
+    </main>
+
+    <partial name="_GuestFooter" />
+</div>

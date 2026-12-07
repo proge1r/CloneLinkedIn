@@ -1,0 +1,435 @@
+﻿@model CloneLinkedIn.ViewModels.FeedIndexViewModel
+@{
+    ViewData["Title"] = "Feed";
+}
+
+<div class="min-h-screen flex flex-col bg-[#F3F2EF]"
+     x-data="{
+    postModalOpen: false,
+    postContent: '' ,
+    postImageUrl: '' ,
+    postImagePreview: '' ,
+    showUrlInput: false,
+    toastMessage: '' ,
+    showToast(msg) {
+    this.toastMessage=msg;
+    setTimeout(()=>
+    { this.toastMessage = ''; }, 2500);
+    },
+    handleImageFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+    this.postImagePreview = e.target.result;
+    };
+    reader.readAsDataURL(file);
+    },
+    clearMedia() {
+    this.postImagePreview = '';
+    this.postImageUrl = '';
+    const input = document.getElementById('postImageFileInput');
+    if (input) input.value = '';
+    }
+    }">
+
+    <partial name="_AppNavbar" />
+
+    <div x-show="toastMessage !== ''" x-cloak
+         class="fixed bottom-5 left-5 z-50 bg-gray-900 text-white text-xs font-medium px-4 py-3 rounded-lg shadow-lg flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#057642]"></span>
+        <span x-text="toastMessage"></span>
+    </div>
+
+    <main class="flex-1 max-w-[1128px] w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <aside class="lg:col-span-3 space-y-2">
+            <partial name="_LeftProfileCard" />
+
+            <div class="bg-white rounded-lg border border-[#E0DFDC] py-3">
+                <a asp-controller="Profile" asp-action="Index" class="flex items-center justify-between px-4 py-1.5 hover:bg-gray-100 transition">
+                    <span class="text-xs font-semibold text-gray-600">Profile viewers</span>
+                    <span class="text-xs font-semibold text-[#0A66C2]">@Model.ProfileViewersCount</span>
+                </a>
+                <a asp-controller="Profile" asp-action="Index" class="flex items-center justify-between px-4 py-1.5 hover:bg-gray-100 transition">
+                    <span class="text-xs font-semibold text-gray-600">Post impressions</span>
+                    <span class="text-xs font-semibold text-[#0A66C2]">@Model.PostImpressionsCount</span>
+                </a>
+            </div>
+
+            <div class="bg-white rounded-lg border border-[#E0DFDC] p-3.5">
+                <p class="text-[11px] text-gray-500">Access exclusive tools & insights</p>
+                <a asp-controller="Profile" asp-action="Index" class="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-gray-900 hover:text-[#0A66C2]">
+                    <span class="w-3.5 h-3.5 rounded-[2px] bg-amber-500 inline-block shrink-0"></span>
+                    <span>Try 1 month of Premium for $0</span>
+                </a>
+            </div>
+
+            <div class="bg-white rounded-lg border border-[#E0DFDC] py-2">
+                <a asp-controller="Jobs" asp-action="Index" asp-route-tab="saved" class="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-100 transition">
+                    <svg class="w-4 h-4 text-gray-600" fill="currentColor" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" /></svg>
+                    <span>Saved items</span>
+                </a>
+                <a asp-controller="Network" asp-action="Index" class="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-100 transition">
+                    <svg class="w-4 h-4 text-gray-600" fill="currentColor" viewBox="0 0 24 24"><path d="M17 20v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2h16zm-4-11a4 4 0 11-8 0 4 4 0 018 0zm10 11v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" /></svg>
+                    <span>Groups</span>
+                </a>
+                <a asp-controller="Network" asp-action="Index" class="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-100 transition">
+                    <svg class="w-4 h-4 text-gray-600" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" /></svg>
+                    <span>Newsletters</span>
+                </a>
+                <a asp-controller="Network" asp-action="Index" class="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-100 transition">
+                    <svg class="w-4 h-4 text-gray-600" fill="currentColor" viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 002 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10z" /></svg>
+                    <span>Events</span>
+                </a>
+            </div>
+        </aside>
+
+        <section class="lg:col-span-6 space-y-2.5">
+            <div class="bg-white rounded-lg border border-[#E0DFDC] p-3.5">
+                <div class="flex items-center gap-2.5">
+                    <a asp-controller="Profile" asp-action="Index" class="shrink-0">
+                        <img src="@Model.CurrentUserAvatarUrl" alt="@Model.CurrentUserFullName" class="w-12 h-12 rounded-full object-cover" />
+                    </a>
+                    <button type="button" x-on:click="postModalOpen = true"
+                            class="flex-1 text-left px-4 py-3 rounded-full border border-gray-400 hover:bg-gray-100 text-sm font-semibold text-gray-600 transition">
+                        Start a post
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1 mt-2 pt-1">
+                    <button type="button" x-on:click="postModalOpen = true"
+                            class="flex items-center justify-center gap-2 py-2.5 rounded hover:bg-gray-100 text-xs font-semibold text-gray-600 transition">
+                        <svg class="w-5 h-5 text-[#057642]" fill="currentColor" viewBox="0 0 24 24"><path d="M19 4H5a3 3 0 00-3 3v10a3 3 0 003 3h14a3 3 0 003-3V7a3 3 0 00-3-3zm-9 12V8l6 4z" /></svg>
+                        <span>Video</span>
+                    </button>
+                    <button type="button" x-on:click="postModalOpen = true"
+                            class="flex items-center justify-center gap-2 py-2.5 rounded hover:bg-gray-100 text-xs font-semibold text-gray-600 transition">
+                        <svg class="w-5 h-5 text-[#378FE9]" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 14H6l3.5-4.5 2.5 3 3.5-4.5L18 17z" /></svg>
+                        <span>Photo</span>
+                    </button>
+                    <button type="button" x-on:click="postModalOpen = true"
+                            class="flex items-center justify-center gap-2 py-2.5 rounded hover:bg-gray-100 text-xs font-semibold text-gray-600 transition">
+                        <svg class="w-5 h-5 text-[#E06847]" fill="currentColor" viewBox="0 0 24 24"><path d="M21 3H3v18h18V3zm-3 14H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2z" /></svg>
+                        <span>Write article</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 py-1">
+                <div class="flex-1 border-t border-gray-300"></div>
+                <div class="text-xs text-gray-500 flex items-center gap-1">
+                    <span>Sort by:</span>
+                    @if (Model.SortBy == "recent")
+                    {
+                        <a asp-action="Index" asp-route-sort="top" class="font-semibold text-gray-900 hover:underline inline-flex items-center gap-0.5">
+                            <span>Recent</span>
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg>
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-action="Index" asp-route-sort="recent" class="font-semibold text-gray-900 hover:underline inline-flex items-center gap-0.5">
+                            <span>Top</span>
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg>
+                        </a>
+                    }
+                </div>
+            </div>
+
+            @foreach (var post in Model.Posts)
+            {
+                <article class="bg-white rounded-lg border border-[#E0DFDC] overflow-hidden"
+                         x-data="{
+                    liked: @(post.IsLikedByCurrentUser ? "true" : "false"),
+                    likesCount: @post.LikesCount,
+                    showComments: false,
+                    newComment: '' ,
+                    commentsCount: @post.CommentsCount,
+                    async toggleLike() {
+                    const form=this.$refs.likeForm;
+                    const formData=new FormData(form);
+                    const response=await fetch(form.action, {
+                    method: 'POST' ,
+                    headers: { 'X-Requested-With' : 'XMLHttpRequest' },
+                    body: formData
+                    });
+                    if (response.ok) {
+                    const data=await response.json();
+                    this.liked=data.liked;
+                    this.likesCount=data.likesCount;
+                    }
+                    },
+                    async submitComment() {
+                    if (!this.newComment.trim()) return;
+                    const form=this.$refs.commentForm;
+                    const formData=new FormData(form);
+                    const response=await fetch(form.action, {
+                    method: 'POST' ,
+                    headers: { 'X-Requested-With' : 'XMLHttpRequest' },
+                    body: formData
+                    });
+                    if (response.ok) {
+                    const item=await response.json();
+                    const container=this.$refs.commentsContainer;
+                    const wrapper=document.createElement('div');
+                    wrapper.className='flex items-start gap-2.5' ;
+                    wrapper.innerHTML=`<img src='${item.authorAvatarUrl}' class='w-8 h-8 rounded-full object-cover shrink-0 mt-0.5' /><div class='flex-1 bg-[#F2F2F2] rounded-lg px-3 py-2'><div class='flex items-center justify-between'><span class='text-xs font-semibold text-gray-900'>${item.authorName}</span><span class='text-[11px] text-gray-500'>${item.timeAgo}</span></div><div class='text-[11px] text-gray-500 truncate'>${item.authorHeadline}</div><p class='text-xs text-gray-800 mt-1'>${item.content}</p></div>`;
+                    container.appendChild(wrapper);
+                    this.commentsCount += 1;
+                    this.newComment = '';
+                    }
+                    }
+                    }">
+
+                    <div class="p-3.5 pb-2 flex items-start justify-between gap-2">
+                        <div class="flex items-start gap-2.5 min-w-0">
+                            <a asp-controller="Profile" asp-action="Index" asp-route-slug="@post.AuthorSlug" class="shrink-0">
+                                <img src="@post.AuthorAvatarUrl" alt="@post.AuthorName" class="w-12 h-12 rounded-full object-cover" />
+                            </a>
+                            <div class="min-w-0">
+                                <a asp-controller="Profile" asp-action="Index" asp-route-slug="@post.AuthorSlug"
+                                   class="text-sm font-semibold text-gray-900 hover:text-[#0A66C2] hover:underline block truncate">
+                                    @post.AuthorName
+                                </a>
+                                <div class="text-xs text-gray-500 truncate">@post.AuthorHeadline</div>
+                                <div class="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
+                                    <span>@post.TimeAgo</span>
+                                    <span>•</span>
+                                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 16 16"><path d="M8 1a7 7 0 107 7 7 7 0 00-7-7zM3 8a5 5 0 011-3l.55.55A1.5 1.5 0 015 6.62v1.07a.75.75 0 00.22.53l.56.56a.75.75 0 00.53.22H7v.69a.75.75 0 00.22.53l.5.5a.75.75 0 01.22.53V13a5 5 0 01-5-5zm6.24 4.83l2-2.46a.75.75 0 00.09-.8l-.58-1.16A.76.76 0 0010 8H7v-.19a.51.51 0 01.28-.45l.38-.19a.74.74 0 01.68 0L9 7.5l.38-.7a1 1 0 00.12-.48v-.85a.78.78 0 01.21-.53l1.07-1.09a5 5 0 01-1.54 9z"/></svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (post.IsOwnPost)
+                        {
+                            <form asp-action="DeletePost" method="post">
+                                <input type="hidden" name="postId" value="@post.Id" />
+                                <button type="submit" title="Delete post"
+                                        class="p-1.5 rounded-full text-gray-500 hover:bg-gray-100 hover:text-[#CC1016] transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                </button>
+                            </form>
+                        }
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(post.Content))
+                    {
+                        <div class="px-3.5 pb-3 text-sm text-gray-900 whitespace-pre-line leading-relaxed">@post.Content</div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(post.ImageUrl))
+                    {
+                        <div class="bg-gray-100 border-y border-gray-100">
+                            <img src="@post.ImageUrl" alt="Post attachment" class="w-full max-h-[460px] object-cover" />
+                        </div>
+                    }
+
+                    <div class="px-3.5 py-2 flex items-center justify-between text-xs text-gray-500 border-b border-gray-200">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-4 h-4 rounded-full bg-[#0A66C2] text-white flex items-center justify-center">
+                                <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20"><path d="M2 10.5a1.5 1.5 0 113 0v6a1.5 1.5 0 01-3 0v-6zM6 10.333v5.43a2 2 0 001.106 1.79l.05.025A4 4 0 008.943 18h5.416a2 2 0 001.962-1.608l1.2-6A2 2 0 0015.56 8H12V4a2 2 0 00-2-2 1 1 0 00-1 1v.667a4 4 0 01-.8 2.4L6.8 7.933a4 4 0 00-.8 2.4z"/></svg>
+                            </span>
+                            <span x-text="likesCount"></span>
+                        </div>
+                        <button type="button" x-on:click="showComments = !showComments" class="hover:text-[#0A66C2] hover:underline">
+                            <span x-text="commentsCount"></span> comments
+                        </button>
+                    </div>
+
+                    <form x-ref="likeForm" asp-action="ToggleLike" method="post" class="hidden">
+                        <input type="hidden" name="postId" value="@post.Id" />
+                    </form>
+
+                    <div class="px-2 py-1 grid grid-cols-4 gap-1">
+                        <button type="button" x-on:click="toggleLike()"
+                                x-bind:class="liked ? 'text-[#0A66C2] font-semibold' : 'text-gray-600 font-semibold'"
+                                class="flex items-center justify-center gap-1.5 py-2.5 rounded hover:bg-gray-100 text-xs transition">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19.46 11l-3.91-3.91a7 7 0 01-1.69-2.74l-.49-1.47A2.76 2.76 0 0010.76 1 2.75 2.75 0 008 3.74v1.12a9.19 9.19 0 00.46 2.85L8.89 9H4.12A2.12 2.12 0 002 11.12a2.16 2.16 0 00.92 1.76A2.11 2.11 0 002 14.62a2.14 2.14 0 001.28 2 2 2 0 00-.28 1 2.12 2.12 0 002 2.12v.14A2.12 2.12 0 007.12 22h7.49a8.08 8.08 0 003.58-.84l.31-.16H21V11z"/></svg>
+                            <span>Like</span>
+                        </button>
+
+                        <button type="button" x-on:click="showComments = !showComments"
+                                class="flex items-center justify-center gap-1.5 py-2.5 rounded hover:bg-gray-100 text-xs font-semibold text-gray-600 transition">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M7 9h10v1.5H7zm0 4h7v1.5H7zm16-2a6.78 6.78 0 01-2.84 5.61L12 22v-4H8A7 7 0 018 4h8a7 7 0 017 7z"/></svg>
+                            <span>Comment</span>
+                        </button>
+
+                        <button type="button" x-on:click="showToast('Post shared to your network')"
+                                class="flex items-center justify-center gap-1.5 py-2.5 rounded hover:bg-gray-100 text-xs font-semibold text-gray-600 transition">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M13.96 5H6c-.55 0-1 .45-1 1v10H3V6c0-1.66 1.34-3 3-3h7.96L12 0h2.37L17 4l-2.63 4H12l1.96-3zm5.54 3H19v10c0 .55-.45 1-1 1h-7.96L12 16H9.63L7 20l2.63 4H12l-1.96-3H18c1.66 0 3-1.34 3-3V8h-1.5z"/></svg>
+                            <span>Repost</span>
+                        </button>
+
+                        <a asp-controller="Messaging" asp-action="Index"
+                           class="flex items-center justify-center gap-1.5 py-2.5 rounded hover:bg-gray-100 text-xs font-semibold text-gray-600 transition">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M21 3L0 10l7.66 4.26L16 8l-6.26 8.34L14 24l7-21z"/></svg>
+                            <span>Send</span>
+                        </a>
+                    </div>
+
+                    <div x-show="showComments" x-cloak class="px-3.5 pb-3.5 pt-2 border-t border-gray-100 space-y-3 bg-white">
+                        <form x-ref="commentForm" asp-action="AddComment" method="post" x-on:submit.prevent="submitComment()" class="flex items-center gap-2">
+                            <input type="hidden" name="postId" value="@post.Id" />
+                            <img src="@Model.CurrentUserAvatarUrl" alt="You" class="w-8 h-8 rounded-full object-cover shrink-0" />
+                            <input type="text" name="content" x-model="newComment" placeholder="Add a comment..."
+                                   class="flex-1 px-3.5 py-2 rounded-full border border-gray-400 text-xs focus:outline-none focus:ring-1 focus:ring-[#0A66C2]" />
+                            <button type="submit" x-show="newComment.trim().length > 0"
+                                    class="px-3.5 py-1.5 rounded-full bg-[#0A66C2] text-white text-xs font-semibold hover:bg-[#004182] transition">
+                                Post
+                            </button>
+                        </form>
+
+                        <div x-ref="commentsContainer" class="space-y-2.5">
+                            @foreach (var comment in post.Comments)
+                            {
+                                <div class="flex items-start gap-2.5">
+                                    <img src="@comment.AuthorAvatarUrl" alt="@comment.AuthorName" class="w-8 h-8 rounded-full object-cover shrink-0 mt-0.5" />
+                                    <div class="flex-1 bg-[#F2F2F2] rounded-lg px-3 py-2">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-semibold text-gray-900">@comment.AuthorName</span>
+                                            <span class="text-[11px] text-gray-500">@comment.TimeAgo</span>
+                                        </div>
+                                        <div class="text-[11px] text-gray-500 truncate">@comment.AuthorHeadline</div>
+                                        <p class="text-xs text-gray-800 mt-1">@comment.Content</p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </article>
+            }
+        </section>
+
+        <aside class="lg:col-span-3 space-y-2">
+            <div class="bg-white rounded-lg border border-[#E0DFDC] p-3.5">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-semibold text-gray-900">Add to your feed</h2>
+                    <span class="w-4 h-4 rounded-sm bg-gray-600 text-white text-[10px] font-bold flex items-center justify-center">i</span>
+                </div>
+
+                <div class="space-y-3.5">
+                    @foreach (var comp in Model.RecommendedCompanies)
+                    {
+                        <div class="flex items-start gap-2.5"
+                             x-data="{
+                            following: @(comp.IsFollowing ? "true" : "false"),
+                            async toggleFollow() {
+                            const form = this.$refs.followForm;
+                            const formData = new FormData(form);
+                            const res = await fetch(form.action, {
+                            method: 'POST',
+                            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                            body: formData
+                            });
+                            if (res.ok) {
+                            const data = await res.json();
+                            this.following = data.following;
+                            }
+                            }
+                            }">
+                            <img src="@comp.AvatarUrl" alt="@comp.Name" class="w-11 h-11 rounded-full object-cover shrink-0 border border-gray-200" />
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-semibold text-gray-900 truncate">@comp.Name</div>
+                                <div class="text-[11px] text-gray-500 line-clamp-2">@comp.Subtitle</div>
+
+                                <form x-ref="followForm" asp-action="ToggleFollowCompany" method="post" class="mt-1.5">
+                                    <input type="hidden" name="companyId" value="@comp.Id" />
+                                    <button type="button" x-on:click="toggleFollow()"
+                                            x-bind:class="following ? 'bg-gray-100 text-gray-800 border-gray-700' : 'text-gray-700 border-gray-700 hover:bg-gray-100'"
+                                            class="inline-flex items-center gap-1 px-3.5 py-1 rounded-full border text-xs font-semibold transition">
+                                        <span x-text="following ? '\u2713 Following' : '+ Follow'"></span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <a asp-controller="Network" asp-action="Index" class="mt-3.5 inline-flex items-center gap-1 text-xs font-semibold text-gray-600 hover:text-gray-900">
+                    <span>View all recommendations</span>
+                    <span>→</span>
+                </a>
+            </div>
+
+            <div class="bg-white rounded-lg border border-[#E0DFDC] p-3.5">
+                <div class="flex items-center justify-between text-[11px] text-gray-400 mb-2">
+                    <span>Promoted</span>
+                    <span>•••</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded bg-[#0A66C2] text-white font-bold flex items-center justify-center text-lg shrink-0">in</div>
+                    <div>
+                        <div class="text-xs font-semibold text-gray-900">Boost your career with LinkedIn Learning</div>
+                        <p class="text-[11px] text-gray-500 mt-0.5">Explore trending courses in .NET, React, and Cloud Architecture.</p>
+                    </div>
+                </div>
+                <a asp-controller="Jobs" asp-action="Index"
+                   class="mt-3 block w-full text-center py-1.5 rounded-full border border-[#0A66C2] text-[#0A66C2] text-xs font-semibold hover:bg-blue-50 transition">
+                    Explore opportunities
+                </a>
+            </div>
+
+            <partial name="_CompactFooter" />
+        </aside>
+    </main>
+
+    <partial name="_FloatingChatWidget" />
+
+    <div x-show="postModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+        <div class="bg-white rounded-xl max-w-[560px] w-full shadow-2xl overflow-hidden" x-on:click.outside="postModalOpen = false">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200">
+                <div class="flex items-center gap-3">
+                    <img src="@Model.CurrentUserAvatarUrl" alt="@Model.CurrentUserFullName" class="w-11 h-11 rounded-full object-cover" />
+                    <div>
+                        <div class="text-sm font-semibold text-gray-900">@Model.CurrentUserFullName</div>
+                        <div class="text-xs text-gray-500">Post to Anyone</div>
+                    </div>
+                </div>
+                <button type="button" x-on:click="postModalOpen = false" class="text-gray-500 hover:text-gray-900 text-2xl leading-none">×</button>
+            </div>
+
+            <form asp-action="CreatePost" method="post" enctype="multipart/form-data">
+                <div class="p-5 space-y-3">
+                    <textarea name="content" x-model="postContent" rows="5"
+                              placeholder="What do you want to talk about?"
+                              class="w-full border-0 text-base text-gray-900 placeholder-gray-500 focus:outline-none resize-none"></textarea>
+
+                    <div x-show="showUrlInput" x-cloak>
+                        <input type="url" name="imageUrl" x-model="postImageUrl" placeholder="Paste image URL (https://...)"
+                               class="w-full px-3 py-2 border border-gray-300 rounded text-xs focus:outline-none focus:ring-1 focus:ring-[#0A66C2]" />
+                    </div>
+
+                    <div x-show="postImagePreview !== ''" x-cloak class="relative rounded-lg overflow-hidden border border-gray-200">
+                        <img x-bind:src="postImagePreview" alt="Preview" class="w-full max-h-60 object-cover" />
+                        <button type="button" x-on:click="clearMedia()"
+                                class="absolute top-2 right-2 w-7 h-7 rounded-full bg-gray-900/75 text-white flex items-center justify-center text-sm hover:bg-gray-900">
+                            ×
+                        </button>
+                    </div>
+
+                    <input type="file" name="imageFile" id="postImageFileInput" accept="image/*" x-on:change="handleImageFile($event)" class="hidden" />
+                </div>
+
+                <div class="px-5 py-3 border-t border-gray-200 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <button type="button" x-on:click="document.getElementById('postImageFileInput').click()"
+                                class="p-2 rounded-full text-gray-600 hover:bg-gray-100 transition" title="Upload image">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 14H6l3.5-4.5 2.5 3 3.5-4.5L18 17z" /></svg>
+                        </button>
+                        <button type="button" x-on:click="showUrlInput = !showUrlInput"
+                                class="px-2.5 py-1 rounded text-xs font-medium text-gray-600 hover:bg-gray-100 transition">
+                            + Image URL
+                        </button>
+                    </div>
+
+                    <button type="submit"
+                            x-bind:disabled="postContent.trim() === '' && postImagePreview === '' && postImageUrl.trim() === ''"
+                            x-bind:class="(postContent.trim() !== '' || postImagePreview !== '' || postImageUrl.trim() !== '') ? 'bg-[#0A66C2] hover:bg-[#004182] text-white' : 'bg-gray-200 text-gray-400 cursor-not-allowed'"
+                            class="px-5 py-1.5 rounded-full font-semibold text-sm transition">
+                        Post
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
